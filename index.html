@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="2027 書單" />
+  <title>2027 年度閱讀清單</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            paper: {
+              bg: '#FAF6F0',
+              card: '#FFFFFF',
+              sub: '#F2ECE3',
+              border: '#E6DDD1',
+              text: '#3A312A',
+              muted: '#8A7B6D',
+              accent: '#8B6852',
+              accentDark: '#6F513E',
+            },
+            night: {
+              bg: '#181715',
+              card: '#22201D',
+              sub: '#2C2925',
+              border: '#3A3530',
+              text: '#ECE5DC',
+              muted: '#A3988C',
+              accent: '#C49A7E',
+              accentDark: '#D8B49B',
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"PingFang TC"', '"Heiti TC"', 'Inter', 'sans-serif'],
+            serif: ['"Noto Serif TC"', 'Georgia', 'serif'],
+          },
+          boxShadow: {
+            soft: '0 8px 24px -10px rgba(58, 49, 42, 0.08)',
+            nav: '0 -6px 24px -8px rgba(58, 49, 42, 0.08)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Noto Sans TC & Noto Serif TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    html, body {
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .pb-safe {
+      padding-bottom: calc(5.2rem + env(safe-area-inset-bottom, 0px));
+    }
+    .nav-safe {
+      padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    }
+  </style>
+</head>
+<body class="bg-paper-bg text-paper-text dark:bg-night-bg dark:text-night-text font-sans antialiased transition-colors duration-200 min-h-screen">
+
+  <!-- 主容器：手機置中單欄 -->
+  <div class="w-full max-w-md mx-auto min-h-screen flex flex-col relative pb-safe">
+
+    <!-- 頂部 Header -->
+    <header class="px-5 pt-6 pb-3 flex items-start justify-between gap-3">
+      <div>
+        <h1 class="font-serif text-2xl font-bold tracking-wide text-paper-text dark:text-night-text">
+          2027 年度閱讀清單
+        </h1>
+        <p class="text-xs text-paper-muted dark:text-night-muted mt-1 tracking-wide">
+          留給文字與安靜時光的數位角落
+        </p>
+      </div>
+      <button id="headerThemeBtn" type="button" aria-label="切換日夜模式"
+        class="p-2.5 rounded-2xl bg-paper-card dark:bg-night-card border border-paper-border dark:border-night-border shadow-soft text-paper-accent dark:text-night-accent active:scale-95 transition">
+        <!-- Sun Icon (shown in dark mode) -->
+        <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+        </svg>
+        <!-- Moon Icon (shown in light mode) -->
+        <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="flex-1 px-5 space-y-4">
+
+      <!-- ============ 視圖 1：書單 (Books) ============ -->
+      <section id="view-books" class="space-y-4">
+
+        <!-- 待讀池進度卡片 -->
+        <div class="rounded-3xl bg-paper-card dark:bg-night-card border border-paper-border dark:border-night-border p-4 shadow-soft">
+          <div class="flex items-baseline justify-between mb-2">
+            <span class="text-xs font-medium text-paper-muted dark:text-night-muted">想讀 + 閱讀中</span>
+            <span id="poolCounter" class="text-sm font-bold tabular-nums text-paper-accent dark:text-night-accent">0 / 10</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-paper-sub dark:bg-night-sub overflow-hidden">
+            <div id="poolProgressBar" class="h-full rounded-full bg-paper-accent dark:bg-night-accent transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between mt-2 text-[11px] text-paper-muted dark:text-night-muted">
+            <span id="poolHint">保持專注，慢慢讀完每一本</span>
+            <span id="finishedSummary" class="tabular-nums font-medium">已讀完 0 · 棄讀 0</span>
+          </div>
+        </div>
+
+        <!-- 狀態篩選 Pills -->
+        <div class="space-y-2">
+          <div id="statusFilterRow" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
+            <!-- JS 動態產生 -->
+          </div>
+          <!-- 分類標籤篩選 Pills -->
+          <div id="tagFilterRow" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
+            <!-- JS 動態產生 -->
+          </div>
+        </div>
+
+        <!-- 精簡版當月閱讀打卡預覽條（點擊可切換至完整打卡頁） -->
+        <div id="miniHabitCard" role="button" tabindex="0"
+          class="rounded-2xl bg-paper-card dark:bg-night-card border border-paper-border dark:border-night-border px-4 py-3 shadow-soft flex items-center justify-between gap-3 active:scale-[0.99] transition cursor-pointer">
+          <div class="shrink-0">
+            <div class="text-xs font-semibold text-paper-text dark:text-night-text">當月閱讀打卡</div>
+            <div id="miniHabitStat" class="text-[11px] text-paper-muted dark:text-night-muted mt-0.5">本月已讀 0 天</div>
+          </div>
+          <div id="miniHabitDots" class="flex items-center gap-1.5 flex-wrap justify-end">
+            <!-- JS 動態產生最近 14 天圓點 -->
+          </div>
+        </div>
+
+        <!-- 書本卡片列表 -->
+        <div id="bookList" class="space-y-3.5 pt-1">
+          <!-- JS 動態產生 -->
+        </div>
+
+        <!-- 空狀態 -->
+        <div id="emptyState" class="hidden rounded-3xl bg-paper-card/70 dark:bg-night-card/70 border border-dashed border-paper-border dark:border-night-border p-8 text-center">
+          <div class="text-2xl mb-2">📖</div>
+          <div class="text-sm font-medium text-paper-text dark:text-night-text">這個分類目前還沒有書</div>
+          <p class="text-xs text-paper-muted dark:text-night-muted mt-1">點下方「＋ 新增」放進一本想讀的書吧</p>
+        </div>
+      </section>
+
+      <!-- ============ 視圖 2：打卡日曆 (Habit Calendar) ============ -->
+      <section id="view-habits" class="hidden space-y-4">
+        <div class="rounded-3xl bg-paper-card dark:bg-night-card border border-paper-border dark:border-night-border p-5 shadow-soft">
+          <div class="flex items-center justify-between mb-4">
+            <button id="prevMonthBtn" type="button" aria-label="上個月"
+              class="w-9 h-9 rounded-xl bg-paper-sub dark:bg-night-sub flex items-center justify-center text-paper-text dark:text-night-text active:scale-95 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <div class="text-center">
+              <div id="calendarMonthTitle" class="font-serif text-lg font-semibold">2027 年 1 月</div>
+              <div id="calendarMonthStat" class="text-[11px] text-paper-muted dark:text-night-muted mt-0.5">本月已打卡 0 天</div>
+            </div>
+            <button id="nextMonthBtn" type="button" aria-label="下個月"
+              class="w-9 h-9 rounded-xl bg-paper-sub dark:bg-night-sub flex items-center justify-center text-paper-text dark:text-night-text active:scale-95 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- 星期標頭 -->
+          <div class="grid grid-cols-7 gap-1 text-center text-[11px] text-paper-muted dark:text-night-muted mb-2 font-medium">
+            <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+          </div>
+
+          <!-- 圓點日曆格子 -->
+          <div id="calendarGrid" class="grid grid-cols-7 gap-y-2.5 gap-x-1 place-items-center">
+            <!-- JS 動態產生 -->
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-paper-border dark:border-night-border flex items-center justify-between">
+            <span class="text-xs text-paper-muted dark:text-night-muted">輕點日期即可切換今日是否閱讀</span>
+            <button id="quickCheckTodayBtn" type="button"
+              class="px-3.5 py-2 rounded-xl bg-paper-accent dark:bg-night-accent text-white dark:text-night-bg text-xs font-semibold active:scale-95 transition">
+              今日打卡
+            </button>
+          </div>
+        </div>
+
+        <!-- 閱讀統計小卡 -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="rounded-2xl bg-paper-card dark:bg-night-card border border-paper-border dark:border-night-border p-4 shadow-soft">
+            <div class="text-xs text-paper-muted dark:text-night-muted">累計打卡天數</div>
+            <div id="totalCheckinDays" class="text-2xl font-serif font-bold mt-1 tabular-nums">0</div>
+          </div>
+          <div class="rounded-2xl bg-paper-card dark:bg-night-card border border-paper-border dark:border-night-border p-4 shadow-soft">
+            <div class="text-xs text-paper-muted dark:text-night-muted">今年已讀完</div>
+            <div id="totalFinishedBooks" class="text-2xl font-serif font-bold mt-1 tabular-nums">0</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 視圖 3：設定與備份 (Settings) ============ -->
+      <section id="view-settings" class="hidden space-y-4">
+
+        <!-- 外觀設定 -->
+        <div class="rounded-3xl bg-paper-card dark:bg-night-card border border-paper-border dark:border-night-border overflow-hidden shadow-soft">
+          <div class="px-5 py-3.5 border-b border-paper-border dark:border-night-border flex items-center justify-between">
+            <div>
+              <div class="text-sm font-semibold">外觀模式</div>
+              <div id="themeLabel" class="text-xs text-paper-muted dark:text-night-muted mt-0.5">目前為溫潤米白（日間）</div>
+            </div>
+            <button id="settingsThemeToggle" type="button"
+              class="relative w-12 h-7 rounded-full bg-paper-sub dark:bg-night-accent transition-colors duration-200 p-0.5">
+              <span id="settingsThemeKnob" class="block w-6 h-6 rounded-full bg-white shadow transform transition-transform duration-200 dark:translate-x-5"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 備份與資料管理 -->
+        <div class="rounded-3xl bg-paper-card dark:bg-night-card border border-paper-border dark:border-night-border overflow-hidden shadow-soft">
+          <div class="px-5 py-3 border-b border-paper-border dark:border-night-border bg-paper-sub/40 dark:bg-night-sub/40">
+            <span class="text-xs font-semibold text-paper-muted dark:text-night-muted tracking-wide">備份與還原</span>
+          </div>
+
+          <div class="divide-y divide-paper-border dark:divide-night-border">
+            <div class="px-5 py-3.5 flex items-center justify-between">
+              <span class="text-xs text-paper-muted dark:text-night-muted">上次備份時間</span>
+              <span id="lastBackupLabel" class="text-xs font-medium text-paper-text dark:text-night-text">尚未備份</span>
+            </div>
+
+            <button id="exportJsonBtn" type="button"
+              class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-paper-sub/40 dark:hover:bg-night-sub/40 transition">
+              <div>
+                <div class="text-sm font-medium">匯出備份檔（.json）</div>
+                <div class="text-xs text-paper-muted dark:text-night-muted mt-0.5">自動帶上日期檔名，方便存至雲端或檔案 App</div>
+              </div>
+              <svg class="w-5 h-5 text-paper-accent dark:text-night-accent shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+              </svg>
+            </button>
+
+            <label for="importJsonInput"
+              class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-paper-sub/40 dark:hover:bg-night-sub/40 transition cursor-pointer">
+              <div>
+                <div class="text-sm font-medium">匯入備份檔（.json）</div>
+                <div class="text-xs text-paper-muted dark:text-night-muted mt-0.5">匯入前會先顯示預覽確認，避免誤覆蓋</div>
+              </div>
+              <svg class="w-5 h-5 text-paper-muted dark:text-night-muted shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 8l-5-5-5 5M12 3v12" />
+              </svg>
+              <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <p class="text-center text-[11px] text-paper-muted dark:text-night-muted leading-relaxed px-2 pb-2">
+          資料皆獨立存放於本機瀏覽器，分享網址給朋友不會互相覆蓋。建議定期匯出備份檔留底。
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <!-- 底部固定導覽列 -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-paper-card/95 dark:bg-night-card/95 backdrop-blur-md border-t border-paper-border dark:border-night-border shadow-nav nav-safe">
+    <div class="w-full max-w-md mx-auto grid grid-cols-4 items-center pt-1.5 px-2">
+      <button type="button" data-nav="books" class="nav-btn flex flex-col items-center justify-center py-1.5 gap-0.5 text-paper-accent dark:text-night-accent transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" />
+        </svg>
+        <span class="text-[10px] font-medium">書單</span>
+      </button>
+
+      <button type="button" id="navAddBtn" class="flex flex-col items-center justify-center py-1.5 gap-0.5 text-paper-text dark:text-night-text transition active:scale-95">
+        <span class="w-7 h-7 rounded-full bg-paper-accent dark:bg-night-accent text-white dark:text-night-bg flex items-center justify-center shadow-sm -mt-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" d="M12 5v14M5 12h14" />
+          </svg>
+        </span>
+        <span class="text-[10px] font-medium">新增</span>
+      </button>
+
+      <button type="button" data-nav="habits" class="nav-btn flex flex-col items-center justify-center py-1.5 gap-0.5 text-paper-muted dark:text-night-muted transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="18" rx="3" />
+          <path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18" />
+        </svg>
+        <span class="text-[10px] font-medium">打卡</span>
+      </button>
+
+      <button type="button" data-nav="settings" class="nav-btn flex flex-col items-center justify-center py-1.5 gap-0.5 text-paper-muted dark:text-night-muted transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33h.09a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v.09a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z" />
+        </svg>
+        <span class="text-[10px] font-medium">設定</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 新增／編輯書籍 Modal -->
+  <div id="bookModal" class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-[2px]">
+    <div class="w-full max-w-md max-h-[90vh] bg-paper-card dark:bg-night-card rounded-t-3xl sm:rounded-3xl border border-paper-border dark:border-night-border flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-paper-border dark:border-night-border flex items-center justify-between">
+        <h2 id="bookModalTitle" class="font-serif text-lg font-semibold">新增書籍</h2>
+        <button id="closeBookModalBtn" type="button" class="p-1.5 rounded-xl text-paper-muted dark:text-night-muted hover:bg-paper-sub dark:hover:bg-night-sub">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="bookForm" class="p-5 overflow-y-auto space-y-4">
+        <input type="hidden" id="bookIdInput" />
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="col-span-2">
+            <label class="block text-xs font-medium text-paper-muted dark:text-night-muted mb-1">書名 *</label>
+            <input id="titleInput" type="text" required placeholder="例如：夜晚的潛水艇"
+              class="w-full rounded-xl bg-paper-bg dark:bg-night-bg border border-paper-border dark:border-night-border px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-paper-accent/40" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-paper-muted dark:text-night-muted mb-1">作者</label>
+            <input id="authorInput" type="text" placeholder="作者姓名"
+              class="w-full rounded-xl bg-paper-bg dark:bg-night-bg border border-paper-border dark:border-night-border px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-paper-accent/40" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-paper-muted dark:text-night-muted mb-1">封面色調</label>
+            <select id="coverColorInput"
+              class="w-full rounded-xl bg-paper-bg dark:bg-night-bg border border-paper-border dark:border-night-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-paper-accent/40">
+              <option value="#6F8A96">霧藍</option>
+              <option value="#B78D6B">暖陶</option>
+              <option value="#7D8F74">鼠尾草綠</option>
+              <option value="#9E7E8B">藕紫</option>
+              <option value="#8C7A6B">可可灰</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-paper-muted dark:text-night-muted mb-1">閱讀狀態</label>
+            <select id="statusInput"
+              class="w-full rounded-xl bg-paper-bg dark:bg-night-bg border border-paper-border dark:border-night-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-paper-accent/40">
+              <option value="想讀">想讀</option>
+              <option value="閱讀中">閱讀中</option>
+              <option value="已讀完">已讀完</option>
+              <option value="棄讀">棄讀</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-paper-muted dark:text-night-muted mb-1">分類標籤</label>
+            <select id="tagInput"
+              class="w-full rounded-xl bg-paper-bg dark:bg-night-bg border border-paper-border dark:border-night-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-paper-accent/40">
+              <option value="推理/奇幻">推理/奇幻</option>
+              <option value="散文">散文</option>
+              <option value="愛情小說">愛情小說</option>
+              <option value="語言學習">語言學習</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-paper-muted dark:text-night-muted mb-1">取得方式／備註</label>
+          <input id="acquisitionInput" type="text" placeholder="例如：誠品購買、圖書館預約"
+            class="w-full rounded-xl bg-paper-bg dark:bg-night-bg border border-paper-border dark:border-night-border px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-paper-accent/40" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-paper-muted dark:text-night-muted mb-1">開始日期</label>
+            <input id="startDateInput" type="date"
+              class="w-full rounded-xl bg-paper-bg dark:bg-night-bg border border-paper-border dark:border-night-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-paper-accent/40" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-paper-muted dark:text-night-muted mb-1">完成日期</label>
+            <input id="endDateInput" type="date"
+              class="w-full rounded-xl bg-paper-bg dark:bg-night-bg border border-paper-border dark:border-night-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-paper-accent/40" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-paper-muted dark:text-night-muted mb-1">一句話總結</label>
+          <input id="summaryInput" type="text" placeholder="留下這本書給你的第一印象"
+            class="w-full rounded-xl bg-paper-bg dark:bg-night-bg border border-paper-border dark:border-night-border px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-paper-accent/40" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-paper-muted dark:text-night-muted mb-1">詳細筆記</label>
+          <textarea id="notesInput" rows="3" placeholder="摘錄喜歡的金句或讀後心得..."
+            class="w-full rounded-xl bg-paper-bg dark:bg-night-bg border border-paper-border dark:border-night-border px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-paper-accent/40 resize-none"></textarea>
+        </div>
+
+        <div class="pt-2 flex gap-2.5">
+          <button type="button" id="cancelBookBtn"
+            class="flex-1 py-3 rounded-2xl bg-paper-sub dark:bg-night-sub text-sm font-medium text-paper-text dark:text-night-text">
+            取消
+          </button>
+          <button type="submit"
+            class="flex-1 py-3 rounded-2xl bg-paper-accent dark:bg-night-accent text-white dark:text-night-bg text-sm font-semibold active:scale-[0.99] transition">
+            儲存書籍
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 通用訊息／確認彈窗 -->
+  <div id="dialogModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/45 backdrop-blur-[2px]">
+    <div class="w-full max-w-xs rounded-3xl bg-paper-card dark:bg-night-card border border-paper-border dark:border-night-border p-6 shadow-2xl text-center">
+      <h3 id="dialogTitle" class="font-serif text-lg font-semibold text-paper-text dark:text-night-text">提醒</h3>
+      <p id="dialogMessage" class="text-sm text-paper-muted dark:text-night-muted mt-2.5 leading-relaxed"></p>
+      <div id="dialogButtons" class="mt-5 flex gap-2.5 justify-center"></div>
+    </div>
+  </div>
+
+  <script>
+    // ========= 儲存鍵與隱藏防爆參數 =========
+    const STORAGE_KEY = 'reading_list_2027_v1';
+    const POOL_BASE_LIMIT = 10;
+    const POOL_HARD_CAP = 15; // 超過此數量則阻擋加入想讀/閱讀中
+
+    const STATUS_OPTIONS = ['全部', '想讀', '閱讀中', '已讀完', '棄讀'];
+    const TAG_OPTIONS = ['全部', '推理/奇幻', '散文', '愛情小說', '語言學習'];
+
+    const SAMPLE_BOOKS = [
+      {
+        id: 'sample-1',
+        title: '夜晚的潛水艇',
+        author: '陳春成',
+        status: '閱讀中',
+        tag: '推理/奇幻',
+        coverColor: '#6F8A96',
+        acquisition: '誠品購買',
+        startDate: '2027-01-03',
+        endDate: '',
+        summary: '九篇如夢似幻的短篇，潛入記憶深海的文字漫遊。',
+        notes: '喜歡〈竹峰寺〉裡那種安靜而悠遠的節奏，適合睡前慢慢翻。'
+      },
+      {
+        id: 'sample-2',
+        title: '台北人',
+        author: '白先勇',
+        status: '已讀完',
+        tag: '散文',
+        coverColor: '#8C7A6B',
+        acquisition: '家中書櫃',
+        startDate: '2027-01-05',
+        endDate: '2027-01-12',
+        summary: '時代轉折裡的人物剪影，克制卻餘韻極長。',
+        notes: '重讀〈遊園驚夢〉時特別感受到細節與留白的力量。'
+      },
+      {
+        id: 'sample-3',
+        title: '原子習慣',
+        author: '詹姆斯・克利爾',
+        status: '想讀',
+        tag: '語言學習',
+        coverColor: '#7D8F74',
+        acquisition: '圖書館預約中',
+        startDate: '',
+        endDate: '',
+        summary: '把大目標拆成每天做得到的微小系統。',
+        notes: '預計配合今年的每日閱讀打卡一起實踐。'
+      }
+    ];
+
+    // ========= 應用程式狀態 =========
+    let state = {
+      books: [],
+      checkins: {}, // { "2027-01-03": true }
+      theme: 'light',
+      lastBackupAt: null
+    };
+
+    let currentView = 'books';
+    let filterStatus = '全部';
+    let filterTag = '全部';
+    let calendarYear = 2027;
+    let calendarMonth = 0; // 0 = 1月
+
+    // ========= 工具函式 =========
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function countActivePool(books = state.books) {
+      return books.filter(b => b.status === '想讀' || b.status === '閱讀中').length;
+    }
+
+    function isPoolStatus(status) {
+      return status === '想讀' || status === '閱讀中';
+    }
+
+    function calcReadingDays(start, end) {
+      if (!start || !end) return null;
+      const s = new Date(start + 'T00:00:00');
+      const e = new Date(end + 'T00:00:00');
+      const diff = Math.round((e - s) / (1000 * 60 * 60 * 24)) + 1;
+      return diff >= 1 ? diff : null;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            books: Array.isArray(parsed.books) ? parsed.books : SAMPLE_BOOKS,
+            checkins: parsed.checkins && typeof parsed.checkins === 'object' ? parsed.checkins : {},
+            theme: parsed.theme === 'dark' ? 'dark' : 'light',
+            lastBackupAt: parsed.lastBackupAt || null
+          };
+        } else {
+          state.books = [...SAMPLE_BOOKS];
+          state.checkins = { '2027-01-03': true, '2027-01-05': true, '2027-01-06': true, '2027-01-08': true };
+          saveState();
+        }
+      } catch (e) {
+        state.books = [...SAMPLE_BOOKS];
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('儲存失敗', e);
+      }
+    }
+
+    // ========= 主題切換 =========
+    function applyTheme() {
+      const root = document.documentElement;
+      const label = document.getElementById('themeLabel');
+      if (state.theme === 'dark') {
+        root.classList.add('dark');
+        if (label) label.textContent = '目前為深炭灰（夜間）';
+      } else {
+        root.classList.remove('dark');
+        if (label) label.textContent = '目前為溫潤米白（日間）';
+      }
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+    }
+
+    // ========= 通用彈窗（取代 alert/confirm） =========
+    function openDialog({ title, message, buttons }) {
+      const modal = document.getElementById('dialogModal');
+      document.getElementById('dialogTitle').textContent = title || '提醒';
+      document.getElementById('dialogMessage').textContent = message || '';
+      const btnWrap = document.getElementById('dialogButtons');
+      btnWrap.innerHTML = '';
+
+      buttons.forEach(cfg => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = cfg.label;
+        btn.className = cfg.primary
+          ? 'px-5 py-2.5 rounded-2xl bg-paper-accent dark:bg-night-accent text-white dark:text-night-bg text-sm font-semibold active:scale-95 transition'
+          : 'px-5 py-2.5 rounded-2xl bg-paper-sub dark:bg-night-sub text-paper-text dark:text-night-text text-sm font-medium active:scale-95 transition';
+        btn.addEventListener('click', () => {
+          modal.classList.add('hidden');
+          if (typeof cfg.onClick === 'function') cfg.onClick();
+        });
+        btnWrap.appendChild(btn);
+      });
+
+      modal.classList.remove('hidden');
+    }
+
+    // ========= 視圖切換 =========
+    function switchView(viewName) {
+      currentView = viewName;
+      ['books', 'habits', 'settings'].forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== viewName);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === viewName;
+        btn.classList.toggle('text-paper-accent', active);
+        btn.classList.toggle('dark:text-night-accent', active);
+        btn.classList.toggle('text-paper-muted', !active);
+        btn.classList.toggle('dark:text-night-muted', !active);
+      });
+
+      if (viewName === 'habits') renderCalendar();
+      if (viewName === 'settings') renderSettings();
+    }
+
+    // ========= 渲染待讀池進度 =========
+    function renderPoolProgress() {
+      const pool = countActivePool();
+      const finished = state.books.filter(b => b.status === '已讀完').length;
+      const dropped = state.books.filter(b => b.status === '棄讀').length;
+
+      const counterEl = document.getElementById('poolCounter');
+      const barEl = document.getElementById('poolProgressBar');
+      const hintEl = document.getElementById('poolHint');
+      const summaryEl = document.getElementById('finishedSummary');
+
+      const pct = Math.min(100, Math.round((pool / POOL_BASE_LIMIT) * 100));
+      barEl.style.width = `${pct}%`;
+      summaryEl.textContent = `已讀完 ${finished} · 棄讀 ${dropped}`;
+
+      if (pool <= POOL_BASE_LIMIT) {
+        counterEl.textContent = `${pool} / ${POOL_BASE_LIMIT}`;
+        counterEl.className = 'text-sm font-bold tabular-nums text-paper-accent dark:text-night-accent';
+        barEl.className = 'h-full rounded-full transition-all duration-300 bg-paper-accent dark:bg-night-accent';
+        hintEl.textContent = '保持專注，慢慢讀完每一本';
+        hintEl.className = 'text-[11px] text-paper-muted dark:text-night-muted';
+      } else if (pool <= POOL_HARD_CAP) {
+        counterEl.textContent = `${pool}/${POOL_BASE_LIMIT}（已超載）`;
+        counterEl.className = 'text-sm font-bold tabular-nums text-red-600 dark:text-red-400';
+        barEl.className = 'h-full rounded-full transition-all duration-300 bg-red-600 dark:bg-red-500';
+        hintEl.textContent = '待讀清單有點滿囉，先讀完手邊的吧';
+        hintEl.className = 'text-[11px] text-red-600/90 dark:text-red-400/90';
+      } else {
+        counterEl.textContent = `${pool}/${POOL_BASE_LIMIT}（已超載）`;
+        counterEl.className = 'text-sm font-bold tabular-nums text-red-700 dark:text-red-400';
+        barEl.className = 'h-full rounded-full transition-all duration-300 bg-red-700 dark:bg-red-500';
+        hintEl.textContent = '待讀清單已滿，先完成或棄讀幾本吧';
+        hintEl.className = 'text-[11px] font-medium text-red-700 dark:text-red-400';
+      }
+    }
+
+    // ========= 渲染篩選 Pills =========
+    function renderFilters() {
+      const statusRow = document.getElementById('statusFilterRow');
+      statusRow.innerHTML = '';
+      STATUS_OPTIONS.forEach(st => {
+        const count = st === '全部' ? state.books.length : state.books.filter(b => b.status === st).length;
+        const active = filterStatus === st;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = `${st} (${count})`;
+        btn.className = active
+          ? 'shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-paper-accent dark:bg-night-accent text-white dark:text-night-bg transition'
+          : 'shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-paper-card dark:bg-night-card border border-paper-border dark:border-night-border text-paper-muted dark:text-night-muted transition';
+        btn.addEventListener('click', () => {
+          filterStatus = st;
+          renderFilters();
+          renderBooks();
+        });
+        statusRow.appendChild(btn);
+      });
+
+      const tagRow = document.getElementById('tagFilterRow');
+      tagRow.innerHTML = '';
+      TAG_OPTIONS.forEach(tag => {
+        const active = filterTag === tag;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = tag === '全部' ? '所有標籤' : tag;
+        btn.className = active
+          ? 'shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold bg-paper-text dark:bg-night-text text-paper-bg dark:text-night-bg transition'
+          : 'shrink-0 px-3 py-1 rounded-full text-[11px] font-medium bg-paper-sub/70 dark:bg-night-sub/70 text-paper-muted dark:text-night-muted transition';
+        btn.addEventListener('click', () => {
+          filterTag = tag;
+          renderFilters();
+          renderBooks();
+        });
+        tagRow.appendChild(btn);
+      });
+    }
+
+    // ========= 狀態徽章樣式 =========
+    function getStatusBadgeClass(status) {
+      switch (status) {
+        case '閱讀中':
+          return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300';
+        case '已讀完':
+          return 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300';
+        case '棄讀':
+          return 'bg-stone-200 text-stone-600 dark:bg-stone-700/50 dark:text-stone-300';
+        default:
+          return 'bg-paper-sub text-paper-text dark:bg-night-sub dark:text-night-text';
+      }
+    }
+
+    // ========= 渲染書籍列表 =========
+    function renderBooks() {
+      const list = document.getElementById('bookList');
+      const empty = document.getElementById('emptyState');
+      list.innerHTML = '';
+
+      const filtered = state.books.filter(b => {
+        const matchStatus = filterStatus === '全部' || b.status === filterStatus;
+        const matchTag = filterTag === '全部' || b.tag === filterTag;
+        return matchStatus && matchTag;
+      });
+
+      if (filtered.length === 0) {
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      filtered.forEach(book => {
+        const days = calcReadingDays(book.startDate, book.endDate);
+        const card = document.createElement('article');
+        card.className = 'rounded-3xl bg-paper-card dark:bg-night-card border border-paper-border dark:border-night-border p-4 shadow-soft flex gap-3.5';
+
+        const dateText = book.startDate
+          ? (book.endDate
+              ? `${book.startDate} → ${book.endDate}${days ? `（共 ${days} 天）` : ''}`
+              : `${book.startDate} 開始`)
+          : '';
+
+        card.innerHTML = `
+          <div class="w-16 h-24 rounded-2xl shrink-0 flex flex-col justify-between p-2 text-white shadow-sm" style="background-color: ${book.coverColor || '#8C7A6B'}">
+            <span class="text-[9px] opacity-80 leading-tight line-clamp-2">${book.tag || ''}</span>
+            <span class="font-serif text-[11px] font-semibold leading-tight line-clamp-3">${book.title}</span>
+          </div>
+          <div class="flex-1 min-w-0 flex flex-col">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h3 class="font-serif text-[15px] font-semibold truncate">${book.title}</h3>
+                <p class="text-xs text-paper-muted dark:text-night-muted truncate">${book.author || '未知作者'}</p>
+              </div>
+              <span class="shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${getStatusBadgeClass(book.status)}">${book.status}</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 mt-2">
+              <span class="px-2 py-0.5 rounded-lg bg-paper-sub dark:bg-night-sub text-[10px] text-paper-muted dark:text-night-muted">${book.tag}</span>
+              ${book.acquisition ? `<span class="text-[10px] text-paper-muted dark:text-night-muted">· ${book.acquisition}</span>` : ''}
+            </div>
+
+            ${book.summary ? `<p class="text-xs text-paper-text/90 dark:text-night-text/90 mt-2 leading-relaxed">${book.summary}</p>` : ''}
+            ${book.notes ? `<p class="text-[11px] text-paper-muted dark:text-night-muted mt-1 leading-relaxed line-clamp-2">筆記：${book.notes}</p>` : ''}
+
+            <div class="mt-2.5 pt-2 border-t border-paper-border/70 dark:border-night-border/70 flex items-center justify-between gap-2">
+              <span class="text-[10px] text-paper-muted dark:text-night-muted truncate">${dateText || '尚未記錄日期'}</span>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-action="edit" data-id="${book.id}" class="px-2 py-1 rounded-lg text-[11px] font-medium text-paper-accent dark:text-night-accent hover:bg-paper-sub dark:hover:bg-night-sub transition">編輯</button>
+                <button type="button" data-action="delete" data-id="${book.id}" class="px-2 py-1 rounded-lg text-[11px] font-medium text-red-500/85 hover:bg-red-50 dark:hover:bg-red-900/20 transition">刪除</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        card.querySelector('[data-action="edit"]').addEventListener('click', () => openBookModal(book));
+        card.querySelector('[data-action="delete"]').addEventListener('click', () => confirmDeleteBook(book));
+        list.appendChild(card);
+      });
+    }
+
+    // ========= 渲染極簡打卡條與完整月曆 =========
+    function renderMiniHabit() {
+      const dotsWrap = document.getElementById('miniHabitDots');
+      const statEl = document.getElementById('miniHabitStat');
+      dotsWrap.innerHTML = '';
+
+      const prefix = `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}`;
+      const monthCount = Object.keys(state.checkins).filter(k => k.startsWith(prefix) && state.checkins[k]).length;
+      statEl.textContent = `本月已讀 ${monthCount} 天`;
+
+      for (let d = 1; d <= 14; d++) {
+        const key = `${prefix}-${String(d).padStart(2, '0')}`;
+        const done = !!state.checkins[key];
+        const dot = document.createElement('span');
+        dot.className = done
+          ? 'w-2.5 h-2.5 rounded-full bg-paper-accent dark:bg-night-accent'
+          : 'w-2.5 h-2.5 rounded-full bg-paper-sub dark:bg-night-sub border border-paper-border dark:border-night-border';
+        dotsWrap.appendChild(dot);
+      }
+    }
+
+    function renderCalendar() {
+      document.getElementById('calendarMonthTitle').textContent = `${calendarYear} 年 ${calendarMonth + 1} 月`;
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+
+      const firstDay = new Date(calendarYear, calendarMonth, 1).getDay();
+      const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+      const prefix = `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}`;
+
+      for (let i = 0; i < firstDay; i++) {
+        grid.appendChild(document.createElement('div'));
+      }
+
+      let monthCount = 0;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${prefix}-${String(d).padStart(2, '0')}`;
+        const done = !!state.checkins[key];
+        if (done) monthCount++;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = d;
+        btn.className = done
+          ? 'w-9 h-9 rounded-full bg-paper-accent dark:bg-night-accent text-white dark:text-night-bg text-xs font-semibold flex items-center justify-center shadow-sm active:scale-90 transition'
+          : 'w-9 h-9 rounded-full bg-paper-sub/60 dark:bg-night-sub/60 text-paper-muted dark:text-night-muted text-xs font-medium flex items-center justify-center active:scale-90 transition';
+        btn.addEventListener('click', () => {
+          state.checkins[key] = !state.checkins[key];
+          if (!state.checkins[key]) delete state.checkins[key];
+          saveState();
+          renderCalendar();
+          renderMiniHabit();
+        });
+        grid.appendChild(btn);
+      }
+
+      document.getElementById('calendarMonthStat').textContent = `本月已打卡 ${monthCount} 天`;
+      document.getElementById('totalCheckinDays').textContent = Object.keys(state.checkins).filter(k => state.checkins[k]).length;
+      document.getElementById('totalFinishedBooks').textContent = state.books.filter(b => b.status === '已讀完').length;
+    }
+
+    // ========= 渲染設定頁 =========
+    function renderSettings() {
+      applyTheme();
+      const backupEl = document.getElementById('lastBackupLabel');
+      backupEl.textContent = state.lastBackupAt ? state.lastBackupAt : '尚未備份';
+    }
+
+    // ========= 新增／編輯書籍 Modal 與防爆邏輯 =========
+    function openBookModal(book = null) {
+      const modal = document.getElementById('bookModal');
+      document.getElementById('bookModalTitle').textContent = book ? '編輯書籍' : '新增書籍';
+      document.getElementById('bookIdInput').value = book ? book.id : '';
+      document.getElementById('titleInput').value = book ? book.title : '';
+      document.getElementById('authorInput').value = book ? book.author : '';
+      document.getElementById('coverColorInput').value = book ? (book.coverColor || '#6F8A96') : '#6F8A96';
+      document.getElementById('statusInput').value = book ? book.status : '想讀';
+      document.getElementById('tagInput').value = book ? book.tag : '推理/奇幻';
+      document.getElementById('acquisitionInput').value = book ? (book.acquisition || '') : '';
+      document.getElementById('startDateInput').value = book ? (book.startDate || '') : '';
+      document.getElementById('endDateInput').value = book ? (book.endDate || '') : '';
+      document.getElementById('summaryInput').value = book ? (book.summary || '') : '';
+      document.getElementById('notesInput').value = book ? (book.notes || '') : '';
+      modal.classList.remove('hidden');
+    }
+
+    function closeBookModal() {
+      document.getElementById('bookModal').classList.add('hidden');
+    }
+
+    function commitBookSave(bookData, isEdit) {
+      if (isEdit) {
+        const idx = state.books.findIndex(b => b.id === bookData.id);
+        if (idx !== -1) state.books[idx] = bookData;
+      } else {
+        state.books.unshift(bookData);
+      }
+      saveState();
+      closeBookModal();
+      renderAll();
+    }
+
+    function confirmDeleteBook(book) {
+      openDialog({
+        title: '刪除書籍',
+        message: `確定要刪除《${book.title}》嗎？`,
+        buttons: [
+          { label: '取消' },
+          {
+            label: '刪除',
+            primary: true,
+            onClick: () => {
+              state.books = state.books.filter(b => b.id !== book.id);
+              saveState();
+              renderAll();
+            }
+          }
+        ]
+      });
+    }
+
+    // ========= JSON 匯出／匯入 =========
+    function exportJson() {
+      const stamp = getTodayISO();
+      const nowTime = new Date().toLocaleString('zh-TW', { hour12: false });
+      const payload = {
+        version: '2027.1',
+        exportedAt: nowTime,
+        books: state.books,
+        checkins: state.checkins
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `reading-2027-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+
+      state.lastBackupAt = nowTime;
+      saveState();
+      renderSettings();
+
+      openDialog({
+        title: '已產生備份檔',
+        message: `檔名：reading-2027-${stamp}.json\n請確認檔案已妥善存至你的檔案 App 或雲端硬碟。`,
+        buttons: [{ label: '好', primary: true }]
+      });
+    }
+
+    function handleImportJson(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed.books)) {
+            throw new Error('格式不符');
+          }
+          openDialog({
+            title: '確認匯入備份',
+            message: `檔案「${file.name}」內含 ${parsed.books.length} 本書。\n匯入將取代目前裝置上的書單與打卡紀錄，確定繼續嗎？`,
+            buttons: [
+              { label: '取消' },
+              {
+                label: '確認覆蓋匯入',
+                primary: true,
+                onClick: () => {
+                  state.books = parsed.books;
+                  state.checkins = parsed.checkins && typeof parsed.checkins === 'object' ? parsed.checkins : {};
+                  saveState();
+                  renderAll();
+                  openDialog({
+                    title: '匯入完成',
+                    message: `已還原 ${state.books.length} 本書的紀錄。`,
+                    buttons: [{ label: '太好了', primary: true }]
+                  });
+                }
+              }
+            ]
+          });
+        } catch (err) {
+          openDialog({
+            title: '匯入失敗',
+            message: '這個檔案似乎不是有效的閱讀清單 JSON 備份檔。',
+            buttons: [{ label: '知道了', primary: true }]
+          });
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ========= 整體渲染 =========
+    function renderAll() {
+      applyTheme();
+      renderPoolProgress();
+      renderFilters();
+      renderMiniHabit();
+      renderBooks();
+      if (currentView === 'habits') renderCalendar();
+      if (currentView === 'settings') renderSettings();
+    }
+
+    // ========= 事件綁定 =========
+    document.getElementById('headerThemeBtn').addEventListener('click', toggleTheme);
+    document.getElementById('settingsThemeToggle').addEventListener('click', toggleTheme);
+    document.getElementById('miniHabitCard').addEventListener('click', () => switchView('habits'));
+    document.getElementById('navAddBtn').addEventListener('click', () => openBookModal(null));
+    document.getElementById('closeBookModalBtn').addEventListener('click', closeBookModal);
+    document.getElementById('cancelBookBtn').addEventListener('click', closeBookModal);
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.nav));
+    });
+
+    document.getElementById('prevMonthBtn').addEventListener('click', () => {
+      calendarMonth--;
+      if (calendarMonth < 0) { calendarMonth = 11; calendarYear--; }
+      renderCalendar();
+    });
+
+    document.getElementById('nextMonthBtn').addEventListener('click', () => {
+      calendarMonth++;
+      if (calendarMonth > 11) { calendarMonth = 0; calendarYear++; }
+      renderCalendar();
+    });
+
+    document.getElementById('quickCheckTodayBtn').addEventListener('click', () => {
+      const today = getTodayISO();
+      state.checkins[today] = true;
+      saveState();
+      renderCalendar();
+      renderMiniHabit();
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', exportJson);
+    document.getElementById('importJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      handleImportJson(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('bookForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('bookIdInput').value;
+      const isEdit = Boolean(id);
+      const existing = isEdit ? state.books.find(b => b.id === id) : null;
+
+      const bookData = {
+        id: id || `book-${Date.now()}`,
+        title: document.getElementById('titleInput').value.trim(),
+        author: document.getElementById('authorInput').value.trim(),
+        coverColor: document.getElementById('coverColorInput').value,
+        status: document.getElementById('statusInput').value,
+        tag: document.getElementById('tagInput').value,
+        acquisition: document.getElementById('acquisitionInput').value.trim(),
+        startDate: document.getElementById('startDateInput').value,
+        endDate: document.getElementById('endDateInput').value,
+        summary: document.getElementById('summaryInput').value.trim(),
+        notes: document.getElementById('notesInput').value.trim()
+      };
+
+      const wasInPool = existing ? isPoolStatus(existing.status) : false;
+      const willBeInPool = isPoolStatus(bookData.status);
+      const currentPool = countActivePool();
+      const nextPool = currentPool + (willBeInPool && !wasInPool ? 1 : 0);
+
+      // 隱藏規則：若新加入後會超過硬上限，直接阻擋
+      if (willBeInPool && !wasInPool && nextPool > POOL_HARD_CAP) {
+        openDialog({
+          title: '待讀池已滿',
+          message: '目前的「想讀 + 閱讀中」已經滿了，先完成或棄讀一本書，再把這本加進來吧！',
+          buttons: [{ label: '知道了', primary: true }]
+        });
+        return;
+      }
+
+      // 隱藏規則：若處於超載區間新增，跳出提醒確認
+      if (willBeInPool && !wasInPool && nextPool > POOL_BASE_LIMIT) {
+        openDialog({
+          title: '溫馨提醒',
+          message: '好了就好了，不要蕭貪。',
+          buttons: [
+            { label: '先取消' },
+            { label: '還是加入', primary: true, onClick: () => commitBookSave(bookData, isEdit) }
+          ]
+        });
+        return;
+      }
+
+      commitBookSave(bookData, isEdit);
+    });
+
+    // 初始化
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
